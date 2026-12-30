@@ -1,0 +1,35 @@
+# Pour le TP, conservez les paramètres proposés.
+recherche:
+  methode: hybride                # "dense", "plein_texte" ou "hybride"
+  top_k: 5                        # nombre de chunks envoyés au LLM
+  candidats_par_methode: 20       # chunks récupérés par chaque méthode avant la fusion
+  rrf_k: 60                       # constante de la fusion RRF : score = somme 1 / (k + rang)
+
+generation:
+  # Nom du modèle tel que déclaré dans support/litellm.yaml.
+  # Pour changer de fournisseur : "gemini", "mistral" ou "local".
+  modele: local
+  temperature: 0.0                # température de génération
+  max_tokens: 800
+
+
+# Préparation des PDF et des vecteurs
+ocr:
+  langue: fra+ara                 # Tesseract : français + arabe (en-têtes bilingues des documents marocains)
+  dpi: 300                        # résolution de conversion des pages en images
+  seuil_caracteres_par_page: 200  # en dessous, on considère la page comme scannée
+  seuil_qualite: 0.80             # part minimale de « mots plausibles » ; en dessous, on refait l'OCR
+
+decoupage:
+  strategie: structure            # "structure" (articles, questions) ou "fixe"
+  taille_max_caracteres: 1500     # taille maximale d'un chunk
+  chevauchement_caracteres: 150   # utilisé seulement par la stratégie "fixe"
+
+embeddings:
+  # multilingual-e5-small : 384 dimensions, multilingue, rapide sur CPU.
+  # Version ONNX quantifiée en int8 (118 Mo au lieu de 470 Mo), exécutée avec onnxruntime.
+  depot: intfloat/multilingual-e5-small
+  fichier_onnx: onnx/model_qint8_avx512_vnni.onnx   # version complète : onnx/model.onnx
+  fichier_tokenizer: onnx/tokenizer.json
+  dimension: 384
+  longueur_max: 512                                  # tokens au-delà ignorés

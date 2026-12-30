@@ -1,0 +1,35 @@
+# Métadonnées du dossier d'appel d'offres 02/F/2023
+# Ces informations ne sont pas dans le texte des PDF : on les déclare ici,
+# comme le ferait l'équipe avant-vente en classant les pièces du dossier.
+
+ao:
+  reference: "02/F/2023"
+  objet: >-
+    Hébergement et infogérance des systèmes d'information du Département
+    de l'Artisanat et de l'Économie Sociale et Solidaire, en lot unique
+  maitre_ouvrage: "Département de l'Artisanat et de l'Économie Sociale et Solidaire"
+  source: "https://mtaess.gov.ma/fr/appels-doffres/"
+
+# version : ordre de publication. Plus le numéro est grand, plus le document
+# est récent. Quand deux documents se contredisent, le plus récent fait foi.
+documents:
+  - fichier: avis.pdf
+    type: avis
+    titre: "Avis d'appel d'offres ouvert national n° 02/F/2023"
+    publication: "2024-01"   # d'après le dossier de dépôt sur le site du ministère
+    version: 1
+  - fichier: reglement_consultation.pdf
+    type: reglement_consultation
+    titre: "Règlement de consultation n° 02/F/2023"
+    publication: "2024-01"
+    version: 1
+  - fichier: eclaircissement_1.pdf
+    type: eclaircissement
+    titre: "Réponse à la demande de délai supplémentaire et d'éclaircissement n° 1"
+    publication: "2024-02"
+    version: 2
+  - fichier: eclaircissement_2.pdf
+    type: eclaircissement
+    titre: "Réponse à la demande d'éclaircissement n° 2"
+    publication: "2024-02"
+    version: 3

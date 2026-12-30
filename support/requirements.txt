@@ -1,0 +1,29 @@
+# Dépendances de l'application (versions figées pour que tout le monde ait la même chose).
+
+# Lecture des PDF et OCR
+pypdf==7.4.2
+pdf2image==1.17.1
+pytesseract==0.3.13
+
+# Embeddings : modèle ONNX exécuté avec onnxruntime (pas de PyTorch, image beaucoup plus légère)
+onnxruntime==1.32.0
+tokenizers==0.23.3
+huggingface-hub==2.8.0
+numpy==2.5.5
+
+# Base de données
+psycopg[binary]==3.3.10
+pgvector==0.5.1
+
+# Appel des LLM via la passerelle LiteLLM (compatible OpenAI)
+openai==3.74.1
+
+# API et interface
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+streamlit==1.68.0
+httpx==0.29.0
+
+# Utilitaires
+pydantic==2.14.4
+pyyaml==6.0.5

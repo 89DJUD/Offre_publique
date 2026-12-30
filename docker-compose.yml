@@ -1,0 +1,76 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_DB: assistant_ao
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Fichier .env manquant. Extraire toute l’archive.}
+    volumes:
+      - base:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d assistant_ao -h 127.0.0.1"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    volumes:
+      - ./support/litellm.yaml:/app/config.yaml:ro
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Fichier .env manquant. Extraire toute l’archive.}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  api:
+    build:
+      context: .
+      dockerfile: support/Dockerfile
+    depends_on:
+      db: {condition: service_healthy}
+      litellm: {condition: service_started}
+    environment:
+      DATABASE_URL: postgresql://rag:${POSTGRES_PASSWORD}@db:5432/assistant_ao
+      LLM_BASE_URL: http://litellm:4000
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+    volumes:
+      - ./data:/app/data:ro
+      - ./indexing.py:/app/indexing.py:ro
+      - ./retrieval.py:/app/retrieval.py:ro
+      - ./evaluation.py:/app/evaluation.py:ro
+      - ./generation.py:/app/generation.py:ro
+      - ./config.yaml:/app/config.yaml:ro
+      - modeles:/home/atelier/cache
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 20m
+      retries: 15
+
+  ui:
+    build:
+      context: .
+      dockerfile: support/Dockerfile
+    environment:
+      API_URL: http://api:8000
+      STREAMLIT_THEME_BASE: light
+      STREAMLIT_CLIENT_TOOLBAR_MODE: minimal
+      STREAMLIT_THEME_PRIMARY_COLOR: "#1f7a68"
+    command: ["streamlit", "run", "support/app.py", "--server.address=0.0.0.0", "--server.port=8501", "--browser.gatherUsageStats=false"]
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:8501:8501"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8501/_stcore/health',timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+volumes:
+  base:
+  modeles:

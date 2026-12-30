@@ -1,0 +1,8 @@
+*
+!*.py
+!config.yaml
+!support/
+support/*
+!support/*.py
+!support/requirements.txt
+!support/Dockerfile
